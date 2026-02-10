@@ -1,6 +1,9 @@
 import pygame
 from constants import *
 from logger import log_state
+from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     print("Starting Asteroids with pygame version:", pygame.__version__)
@@ -9,6 +12,29 @@ def main():
 
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+
+    # Timing Setup
+    clock = pygame.time.Clock()
+    dt = 0 # delta time in seconds since last frame
+
+    # main.py, before creating the player instance
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+
+    # Add AsteroidField
+    AsteroidField.containers = (updatable,)
+    asteroidfield = AsteroidField()
+
+    # Player in center
+    player_x = SCREEN_WIDTH / 2
+    player_y = SCREEN_HEIGHT / 2
+    player = Player(player_x, player_y)
+
+
 
     # Game loop
     while True:
@@ -19,12 +45,23 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
+            
+        # Update all updatable objects
+        updatable.update(dt)  # Group.update calls each sprite's update(dt)
 
         # 3. Draw frame: fill screen with black
         screen.fill("black")
 
-        # 4. Flip display to show new frame
-        pygame.display.flip()   
+        # Draw all drawable objects
+        for sprite in drawable:
+            sprite.draw(screen)  # draw each one individually
+
+        # 5. Flip display to show new frame
+        pygame.display.flip() 
+
+        # 6. Limit FPS to 60 and compute dt (in seconds)
+        dt = clock.tick(60)  / 1000
+        
 
 if __name__ == "__main__":
     main()
