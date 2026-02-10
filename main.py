@@ -58,23 +58,18 @@ def main():
 
         # Collision detection
         for asteroid in asteroids:
-            if player.collides_with(asteroid):
+            # player vs asteroid
+            if asteroid.collides_with(player):
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
 
-        # Shot-asteroid collision check (NEW)
-            for asteroid in asteroids:
-                if asteroid.collides_with(player):
-                    log_event("player_hit")
-                    print("Game over!")
-                    sys.exit()
-
-                for shot in shots:
-                    if asteroid.collides_with(shot):
-                        log_event("asteroid_shot")
-                        shot.kill()
-                        asteroid.split()
+            # shots vs asteroid
+            for shot in shots:
+                if asteroid.collides_with(shot):
+                    log_event("asteroid_shot")
+                    shot.kill()
+                    asteroid.split()
                 
         # 3. Draw frame: fill screen with black
         screen.fill("black")
