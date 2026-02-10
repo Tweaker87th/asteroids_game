@@ -63,6 +63,15 @@ def main():
                 print("Game over!")
                 sys.exit()
 
+        # Shot-asteroid collision check (NEW)
+        for asteroid in asteroids:
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    shot.kill()
+                    asteroid.kill()
+                    break  # Shot destroyed, no more collisions
+                
         # 3. Draw frame: fill screen with black
         screen.fill("black")
 
